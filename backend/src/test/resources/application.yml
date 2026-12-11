@@ -1,0 +1,34 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:eventbooking;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+  flyway:
+    enabled: false
+  jackson:
+    time-zone: UTC
+    serialization:
+      write-dates-as-timestamps: false
+
+app:
+  jwt:
+    secret: test-secret-key-must-be-at-least-32-bytes
+    expiration-ms: 3600000
+  admin:
+    email: admin@eventbooking.test
+    password: ChangeMe@12345
+    full-name: Test Admin
+  cors:
+    allowed-origins:
+      - http://localhost:5173
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

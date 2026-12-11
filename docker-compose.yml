@@ -1,0 +1,22 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: event-booking-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: event_booking
+      MYSQL_USER: eventbooking
+      MYSQL_PASSWORD: eventbooking
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - event-booking-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ueventbooking", "-peventbooking"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  event-booking-mysql:
