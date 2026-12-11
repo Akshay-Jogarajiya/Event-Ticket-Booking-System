@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", serif;
+  --font-sans: "Outfit", "Segoe UI", sans-serif;
+  --color-ink: #110e0c;
+  --color-ink-2: #1c1714;
+  --color-paper: #f6f1e7;
+  --color-paper-2: #ebe4d6;
+  --color-ember: #ff4b2b;
+  --color-gold: #e4c27a;
+  --color-mist: #b7ab9f;
+  --color-wine: #8d4b73;
+  --color-pine: #1f7a64;
+  --color-slate: #3d5a80;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100%;
+    overflow-x: hidden;
+    background:
+      radial-gradient(1200px 500px at 10% -10%, rgba(255, 75, 43, 0.16), transparent 55%),
+      radial-gradient(900px 420px at 100% 0%, rgba(228, 194, 122, 0.08), transparent 50%),
+      var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: #ff4b2b;
+    color: white;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+}
+
+@layer utilities {
+  .grain {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    opacity: 0.09;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+}
+
+@keyframes drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.drift {
+  animation: drift 42s linear infinite;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.rise {
+  animation: rise 0.32s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .drift, .rise { animation: none; }
+}
