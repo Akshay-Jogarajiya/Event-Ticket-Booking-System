@@ -14,7 +14,11 @@ public interface EventRepository extends JpaRepository<Event, Long>, JpaSpecific
 
     boolean existsByEventCode(String eventCode);
 
+    boolean existsByEventCodeIgnoreCase(String eventCode);
+
     boolean existsByEventCodeAndIdNot(String eventCode, Long id);
+
+    boolean existsByEventCodeIgnoreCaseAndIdNot(String eventCode, Long id);
 
     List<Event> findByEventDateTimeAfterOrderByEventDateTimeAsc(LocalDateTime cutoff);
 }
