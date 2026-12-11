@@ -11,7 +11,7 @@ import com.eventbooking.dto.request.AddSeatsRequest;
 import com.eventbooking.dto.request.BookTicketsRequest;
 import com.eventbooking.dto.request.EventUpsertRequest;
 import com.eventbooking.exception.ForbiddenException;
-import com.eventbooking.exception.NotImplementedException;
+import com.eventbooking.exception.ResourceNotFoundException;
 import com.eventbooking.repository.BookingRepository;
 import com.eventbooking.repository.EventRepository;
 import com.eventbooking.repository.UserRepository;
@@ -41,6 +41,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Date;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -130,8 +131,12 @@ class AuthorizationIntegrationTest {
     @ParameterizedTest
     @EnumSource(AdminAction.class)
     void adminPassesTheFilterChainForEventManagement(AdminAction action) throws Exception {
+        int expected = switch (action) {
+            case CREATE -> 201;
+            case UPDATE, DELETE, ADD_SEATS -> 404;
+        };
         mockMvc.perform(adminRequest(action, tokenFor(admin)))
-                .andExpect(status().isNotImplemented());
+                .andExpect(status().is(expected));
     }
 
     @Test
@@ -148,9 +153,9 @@ class AuthorizationIntegrationTest {
     void authenticatedUserCanReadEventsAndBookForThemselves() throws Exception {
         String token = tokenFor(customer);
         mockMvc.perform(get("/api/events").header(HttpHeaders.AUTHORIZATION, bearer(token)))
-                .andExpect(status().isNotImplemented());
+                .andExpect(status().isOk());
         mockMvc.perform(get("/api/events/search").header(HttpHeaders.AUTHORIZATION, bearer(token)))
-                .andExpect(status().isNotImplemented());
+                .andExpect(status().isOk());
         mockMvc.perform(post("/api/events/1/book")
                         .header(HttpHeaders.AUTHORIZATION, bearer(token))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -259,9 +264,10 @@ class AuthorizationIntegrationTest {
     void adminPassesTheServiceRoleCheck() {
         authenticate(admin);
         EventUpsertRequest request = eventRequest();
-        assertThatThrownBy(() -> eventService.create(request)).isInstanceOf(NotImplementedException.class);
-        assertThatThrownBy(() -> eventService.delete(1L)).isInstanceOf(NotImplementedException.class);
-        assertThatThrownBy(() -> eventService.addSeats(1L, new AddSeatsRequest(5))).isInstanceOf(NotImplementedException.class);
+        assertThat(eventService.create(request).eventCode()).isEqualTo("ROCK_01");
+        assertThatThrownBy(() -> eventService.delete(9_999_999L)).isInstanceOf(ResourceNotFoundException.class);
+        assertThatThrownBy(() -> eventService.addSeats(9_999_999L, new AddSeatsRequest(5)))
+                .isInstanceOf(ResourceNotFoundException.class);
     }
 
     @Test

@@ -70,7 +70,7 @@ class AuthIntegrationTest {
         assertThat(registeredToken).isNotBlank();
 
         mockMvc.perform(get("/api/events").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
-                .andExpect(status().isNotImplemented());
+                .andExpect(status().isOk());
     }
 
     @Test
