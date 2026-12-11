@@ -160,12 +160,13 @@ class AuthorizationIntegrationTest {
                         .header(HttpHeaders.AUTHORIZATION, bearer(token))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"tickets\":2}"))
-                .andExpect(status().isNotImplemented());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Event not found"));
         mockMvc.perform(post("/api/events/1/book")
                         .header(HttpHeaders.AUTHORIZATION, bearer(tokenFor(admin)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"tickets\":2}"))
-                .andExpect(status().isNotImplemented());
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -243,7 +244,8 @@ class AuthorizationIntegrationTest {
 
         mockMvc.perform(post("/api/bookings/{id}/cancel", own.getId())
                         .header(HttpHeaders.AUTHORIZATION, bearer(tokenFor(customer))))
-                .andExpect(status().isNotImplemented());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELLED"));
 
         mockMvc.perform(post("/api/bookings/{id}/cancel", 999_999L)
                         .header(HttpHeaders.AUTHORIZATION, bearer(tokenFor(customer))))
